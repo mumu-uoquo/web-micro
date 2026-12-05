@@ -187,6 +187,8 @@ export interface BizEventRecordSearchParam {
   businessSubType?: string;
   /** 业务类型（009） */
   businessType?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 操作时间终止 */
   operationTimeEnd?: string;
   /** 操作时间起始 */
@@ -201,6 +203,8 @@ export interface BizEventRecordSearchParam {
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 会话ID */
   token?: string;
 }
@@ -331,10 +335,14 @@ export interface LogsAuthSearchParam {
   loginTimeEnd?: string;
   /** 登录时间起始 */
   loginTimeStart?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 会话ID */
   token?: string;
   /** 用户ID */
@@ -353,6 +361,8 @@ export interface LogsBusinessSearchParam {
   businessType?: string;
   /** 所属企业ID */
   instituteId?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 操作时间终止 */
   operationTimeEnd?: string;
   /** 操作时间起始 */
@@ -365,6 +375,8 @@ export interface LogsBusinessSearchParam {
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 会话ID */
   token?: string;
 }
@@ -379,10 +391,14 @@ export interface OnlineUserSearchParam {
   instituteId?: string;
   /** 登录IP（精确匹配） */
   loginIp?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 用户名（模糊匹配） */
   userName?: string;
 }
@@ -391,6 +407,8 @@ export interface OnlineUserSearchParam {
  * 分页信息
  */
 export interface PageResultBizEventRecordDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -399,6 +417,8 @@ export interface PageResultBizEventRecordDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -413,6 +433,8 @@ export interface PageResultBizEventRecordDto {
  * 分页信息
  */
 export interface PageResultLogBusinessAccessDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -421,6 +443,8 @@ export interface PageResultLogBusinessAccessDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -435,6 +459,8 @@ export interface PageResultLogBusinessAccessDto {
  * 分页信息
  */
 export interface PageResultLogBusinessChangeDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -443,6 +469,8 @@ export interface PageResultLogBusinessChangeDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -457,6 +485,8 @@ export interface PageResultLogBusinessChangeDto {
  * 分页信息
  */
 export interface PageResultLogUserLoginDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -465,6 +495,8 @@ export interface PageResultLogUserLoginDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -479,6 +511,8 @@ export interface PageResultLogUserLoginDto {
  * 分页信息
  */
 export interface PageResultLogUserOnlineDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -487,6 +521,8 @@ export interface PageResultLogUserOnlineDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */

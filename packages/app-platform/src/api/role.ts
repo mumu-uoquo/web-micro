@@ -180,10 +180,14 @@ export interface RoleInfoParam {
 export interface RoleListParam {
   /** 所属机构 */
   instituteId?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 角色等级 */
   roleGrade?: number;
   /** 角色分组 */

@@ -29,6 +29,17 @@ const MessageAPI = {
   },
 
   /**
+   * 消息管理：取消定时发布
+   * @param data 消息ID
+   */
+  cancelSchedule(data: IdParam, config?: AxiosRequestConfig) {
+    return http.request<string>("post", `${USER_BASE_URL}/v1/message/manage/schedule/cancel`, {
+      data,
+      ...config,
+    });
+  },
+
+  /**
    * 消息管理：删除
    * @param data 消息ID
    */
@@ -393,8 +404,8 @@ export interface MsgInfoViewDto {
   description?: string;
   /** 过期时间 */
   expireTime?: string;
-  /** 消息内容 */
-  messageContent: string;
+  /** 消息内容（列表、未读列表不返回，请通过详情接口获取） */
+  messageContent?: string;
   /** 消息ID */
   messageId: string;
   /** 消息级别（008） */
@@ -489,10 +500,14 @@ export interface MsgInfoDto {
   description?: string;
   /** 过期时间 */
   expireTime?: string;
+  /** 群发状态（0未开始 1进行中 2已完成 3失败） */
+  fanoutStatus?: number;
+  /** 群发已处理的接收人数 */
+  fanoutTotal?: number;
   /** 消息ID */
   id: string;
-  /** 消息内容 */
-  messageContent: string;
+  /** 消息内容（列表查询不返回，请通过详情接口获取） */
+  messageContent?: string;
   /** 消息级别（008） */
   messageLevel: string;
   /** 消息标题 */
@@ -513,7 +528,7 @@ export interface MsgInfoDto {
   senderId?: string;
   /** 发送人名称 */
   senderName?: string;
-  /** 发送时间 */
+  /** 发布时间（待发布状态下不为空表示定时发布时间，到点自动发布；发布后为实际发布时间） */
   senderTime?: string;
   /** 发布状态（023） */
   status?: string;
@@ -555,10 +570,14 @@ export interface MsgInfoListParam {
   messageTitle?: string;
   /** 消息分类（020） */
   messageType?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 是否处理 */
   processedState?: boolean;
   /** 推送方式（021） */
@@ -623,6 +642,8 @@ export interface MsgInfoParam {
   receiverInstituteName?: string;
   /** 发布范围（024） */
   receiverRange?: string;
+  /** 发布时间（仅在发布时有效：晚于当前时间则为定时发布，到点自动发布；为空或已过则立即发布） */
+  senderTime?: string;
   /** 发布状态（023） */
   status?: string;
   /** 模板ID */
@@ -637,10 +658,14 @@ export interface MsgReceiverSearchParam {
   instituteId?: string;
   /** 关键字 */
   keywords?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 发布范围（024） */
   receiverRange: string;
 }
@@ -685,10 +710,14 @@ export interface MsgTemplateListParam {
   defaulted?: boolean;
   /** 消息分类（020） */
   messageType?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 推送方式（021） */
   pushWay?: string;
   /** 可用状态（001） */
@@ -715,6 +744,8 @@ export interface MsgTemplateStatusParam {
  * 分页信息
  */
 export interface PageResultMsgInfoDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -723,6 +754,8 @@ export interface PageResultMsgInfoDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -737,6 +770,8 @@ export interface PageResultMsgInfoDto {
  * 分页信息
  */
 export interface PageResultMsgInfoViewDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -745,6 +780,8 @@ export interface PageResultMsgInfoViewDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -759,6 +796,8 @@ export interface PageResultMsgInfoViewDto {
  * 分页信息
  */
 export interface PageResultMsgPushLogDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -767,6 +806,8 @@ export interface PageResultMsgPushLogDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -781,6 +822,8 @@ export interface PageResultMsgPushLogDto {
  * 分页信息
  */
 export interface PageResultMsgReceiverDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -789,6 +832,8 @@ export interface PageResultMsgReceiverDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -803,6 +848,8 @@ export interface PageResultMsgReceiverDto {
  * 分页信息
  */
 export interface PageResultMsgReceiverSearchDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -811,6 +858,8 @@ export interface PageResultMsgReceiverSearchDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -825,6 +874,8 @@ export interface PageResultMsgReceiverSearchDto {
  * 分页信息
  */
 export interface PageResultMsgTemplateDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -833,6 +884,8 @@ export interface PageResultMsgTemplateDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */

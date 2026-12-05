@@ -632,10 +632,14 @@ export interface AppInfoListParam {
   keyword?: string;
   /** 授权根模块 */
   moduleId?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 模板类型 */
   templateType?: string;
 }
@@ -836,10 +840,14 @@ export interface LicenseInfoDto {
  * License导入记录分页查询
  */
 export interface LicenseRecordPageParam {
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
 }
 
 /**
@@ -956,6 +964,8 @@ export interface SysReturnCodeDto {
  * 分页信息
  */
 export interface PageResultAppInfoDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -964,6 +974,8 @@ export interface PageResultAppInfoDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -978,6 +990,8 @@ export interface PageResultAppInfoDto {
  * 分页信息
  */
 export interface PageResultLicenseRecordDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -986,6 +1000,8 @@ export interface PageResultLicenseRecordDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -1000,6 +1016,8 @@ export interface PageResultLicenseRecordDto {
  * 分页信息
  */
 export interface PageResultSysReturnCodeDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -1008,6 +1026,8 @@ export interface PageResultSysReturnCodeDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
@@ -1136,10 +1156,14 @@ export interface SysReturnCodeParam {
  * 系统响应码查询参数
  */
 export interface SysReturnCodeSearchParam {
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 响应码（模糊匹配） */
   returnCode?: string;
 }

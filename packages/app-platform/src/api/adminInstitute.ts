@@ -207,12 +207,16 @@ export interface InstituteListParam {
   instituteName?: string;
   /** 企业类型（020） */
   instituteType?: string;
+  /** 向后翻页的游标：上一页返回的 nextCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  nextCursor?: string;
   /** 当前页码（从1开始） */
   pageNum?: number;
   /** 每页数量（默认10条） */
   pageSize?: number;
   /** 父级ID */
   parentId?: string;
+  /** 向前翻页的游标：当前页返回的 prevCursor。统一以字符串传输，避免 Long 类型 ID 在前端丢失精度 */
+  prevCursor?: string;
   /** 授权分组（004） */
   roleGroup?: string;
 }
@@ -251,6 +255,8 @@ export interface InstituteTreeDto {
  * 分页信息
  */
 export interface PageResultInstituteInfoDto {
+  /** 下一页游标，仅游标分页使用；没有下一页时为空 */
+  nextCursor?: string;
   /** 是否有下一页 */
   nextPage?: boolean;
   /** 当前页码（从1开始） */
@@ -259,6 +265,8 @@ export interface PageResultInstituteInfoDto {
   pageSize?: number;
   /** 总页数 */
   pages?: number;
+  /** 上一页游标，仅游标分页使用；没有上一页时为空 */
+  prevCursor?: string;
   /** 是否有上一页 */
   prevPage?: boolean;
   /** 数据集 */
