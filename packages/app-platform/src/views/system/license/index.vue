@@ -29,7 +29,7 @@
       </template>
       <el-descriptions v-loading="infoLoading" :column="3" border>
         <el-descriptions-item label="拥有人">{{ licenseInfo.owner || "-" }}</el-descriptions-item>
-        <el-descriptions-item label="序列号">
+        <el-descriptions-item label="授权标识">
           {{ licenseInfo.serialNo || "-" }}
         </el-descriptions-item>
         <el-descriptions-item label="系统版本">
@@ -63,7 +63,7 @@
         :max-height="tableMaxHeight"
       >
         <el-table-column type="index" label="序号" width="80" align="center" />
-        <el-table-column prop="serialNo" label="序列号" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="serialNo" label="授权标识" min-width="180" show-overflow-tooltip />
         <el-table-column prop="systemVersion" label="系统版本" width="120" align="center" />
         <el-table-column prop="validFrom" label="有效期开始" width="130" align="center">
           <template #default="{ row }">{{ showTime(row.validFrom, DATE_FORMAT) }}</template>
