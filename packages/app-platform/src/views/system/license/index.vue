@@ -95,15 +95,13 @@
       </el-table>
 
       <template #footer>
-        <el-pagination
+        <Pagination
+          :result="pageResult"
+          :current-page="queryParams.pageNum ?? 1"
+          :page-size="queryParams.pageSize ?? 10"
           background
           layout="total, sizes, prev, pager, next"
-          :total="tableDataTotal"
-          :current-page="queryParams.pageNum"
-          :page-size="queryParams.pageSize"
-          @current-change="handlePagNumChange"
-          @size-change="handlePagSizeChange"
-          @change="handleQuery"
+          @request="handlePageChange"
         />
       </template>
     </el-card>
@@ -117,6 +115,8 @@ import type { UploadFile } from "element-plus";
 import { Download, Upload, Refresh } from "@element-plus/icons-vue";
 import SystemAPI, { LicenseInfoDto, LicenseRecordDto, LicenseRecordPageParam } from "@/api/system";
 import { formatDate } from "@/utils";
+import Pagination from "@/components/Pagination/index.vue";
+import type { PageRequest, PageResultLike } from "@/components/Pagination/utils";
 
 /* ***************************** 时间显示 ********************************* */
 const DATETIME_FORMAT = "YYYY-MM-DD HH:mm:ss";
@@ -222,22 +222,15 @@ const queryParams = reactive<LicenseRecordPageParam>({
 });
 const tableLoading = ref(false);
 const tableMaxHeight = ref("auto");
-const tableDataTotal = ref(0);
+const pageResult = ref<PageResultLike>();
 const tableData = ref<LicenseRecordDto[]>([]);
 
 /**
- * 分页变更：页码变更（会自动触发分页的 change 事件）
+ * 分页变更：页码、每页条数或游标变更后重新查询
  */
-function handlePagNumChange(val: number) {
-  queryParams.pageNum = val;
-}
-
-/**
- * 分页变更：每页条数变更（会自动触发分页的 change 事件）
- */
-function handlePagSizeChange(val: number) {
-  queryParams.pageNum = 1;
-  queryParams.pageSize = val;
+function handlePageChange(payload: Required<PageRequest>) {
+  Object.assign(queryParams, payload);
+  handleQuery();
 }
 
 /**
@@ -255,7 +248,7 @@ function handleQuery() {
   tableLoading.value = true;
   SystemAPI.listLicenseRecord(queryParams)
     .then((data) => {
-      tableDataTotal.value = data.total || 0;
+      pageResult.value = data;
       tableData.value = data.result || [];
     })
     .finally(() => {

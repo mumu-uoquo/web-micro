@@ -103,15 +103,12 @@
         </el-table-column>
       </el-table>
       <template #footer>
-        <el-pagination
+        <Pagination
+          :result="pageResult"
+          :current-page="queryParams.pageNum ?? 1"
+          :page-size="queryParams.pageSize ?? 10"
           background
-          layout="sizes, prev, pager, next"
-          :total="tableDataTotal"
-          :current-page="queryParams.pageNum"
-          :page-size="queryParams.pageSize"
-          @current-change="handlePagNumChange"
-          @size-change="handlePagSizeChange"
-          @change="handleQuery"
+          @request="handlePageChange"
         />
       </template>
     </el-card>
@@ -126,9 +123,15 @@ import { ref, reactive, onMounted } from "vue";
 import { Search, CircleClose, Document, Refresh } from "@element-plus/icons-vue";
 import { parseReturnCode, formatDate } from "@/utils";
 import { useReturnCodeStore } from "@/stores";
-import AdminLogsAPI, { type LogsAuthSearchParam, type LogUserLoginDto } from "@/api/adminLogs";
+import AdminLogsAPI, {
+  type LogsAuthSearchParam,
+  type LogUserLoginDto,
+  type PageResultLogUserLoginDto,
+} from "@/api/adminLogs";
 import AdminUserAPI, { type UserListParam, type UserInfoDto } from "@/api/adminUser";
 import DatePicker from "@/components/DatePicker/index.vue";
+import Pagination from "@/components/Pagination/index.vue";
+import type { PageRequest } from "@/components/Pagination/utils";
 import AuthInfo from "./components/AuthInfo.vue";
 
 /* ***************************** 日期选择 ********************************* */
@@ -187,6 +190,8 @@ const loginStatusList = ref([
 const queryParams = reactive<LogsAuthSearchParam>({
   pageNum: 1,
   pageSize: 10,
+  prevCursor: "",
+  nextCursor: "",
   userId: "",
   loginIp: "",
   loginStatus: "",
@@ -214,7 +219,7 @@ function autoCompleteUsers(keyword: string) {
  * 提交查询
  */
 function handleSubmitQuery() {
-  queryParams.pageNum = 1;
+  resetPageParams();
   handleQuery();
 }
 
@@ -226,29 +231,31 @@ function handleResetQuery() {
   dateRangeVal.value = [];
   queryParams.loginTimeStart = "";
   queryParams.loginTimeEnd = "";
-  queryParams.pageNum = 1;
+  resetPageParams();
   handleQuery();
+}
+
+/**
+ * 重置分页参数：回到第一页，并清空游标（游标失效前不可复用）
+ */
+function resetPageParams() {
+  queryParams.pageNum = 1;
+  queryParams.prevCursor = "";
+  queryParams.nextCursor = "";
 }
 
 /* ***************************** 数据表格 ********************************* */
 const tableLoading = ref<boolean>(false);
 const tableMaxHeight = ref<string>("auto");
-const tableDataTotal = ref<number>(0);
+const pageResult = ref<PageResultLogUserLoginDto>();
 const tableData = ref<LogUserLoginDto[]>([]);
 
 /**
- * 分页变更：页码变更
+ * 分页变更：页码、每页条数或游标变更后重新查询
  */
-function handlePagNumChange(val: number) {
-  queryParams.pageNum = val;
-}
-
-/**
- * 分页变更：每页条数变更
- */
-function handlePagSizeChange(val: number) {
-  queryParams.pageNum = 1;
-  queryParams.pageSize = val;
+function handlePageChange(payload: Required<PageRequest>) {
+  Object.assign(queryParams, payload);
+  handleQuery();
 }
 
 /**
@@ -258,7 +265,7 @@ function handleQuery() {
   tableLoading.value = true;
   AdminLogsAPI.logsByAuthList(queryParams)
     .then((data) => {
-      tableDataTotal.value = data.total || 0;
+      pageResult.value = data;
       tableData.value = data.result || [];
     })
     .finally(() => {

@@ -198,15 +198,12 @@
       </el-table>
 
       <template #footer>
-        <el-pagination
+        <Pagination
+          :result="pageResult"
+          :current-page="queryParams.pageNum ?? 1"
+          :page-size="queryParams.pageSize ?? 10"
           background
-          layout="sizes, prev, pager, next"
-          :total="tableDataTotal"
-          :current-page="queryParams.pageNum"
-          :page-size="queryParams.pageSize"
-          @current-change="handlePagNumChange"
-          @size-change="handlePagSizeChange"
-          @change="handleQuery"
+          @request="handlePageChange"
         />
       </template>
     </el-card>
@@ -235,6 +232,8 @@ import { InstituteInfoDto } from "@/api/institute";
 import DatePicker from "@/components/DatePicker/index.vue";
 import DictTag from "@/components/DictTag/index.vue";
 import ReceiverMsgInfoView from "./components/ReceiverMsgInfoView.vue";
+import Pagination from "@/components/Pagination/index.vue";
+import type { PageRequest, PageResultLike } from "@/components/Pagination/utils";
 
 /* ***************************** 参数定义 ********************************* */
 const dictStore = useDictStore();
@@ -353,25 +352,15 @@ function handleSubmitQuery() {
 /* ***************************** 数据表格 ********************************* */
 const tableLoading = ref<boolean>(false);
 const tableMaxHeight = ref("auto");
-const tableDataTotal = ref<number>(0);
+const pageResult = ref<PageResultLike>();
 const tableData = ref<MsgInfoViewDto[]>([]);
 
 /**
- * 分页变更：页码变更
- * 会自动触发分页的 change 事件
+ * 分页变更：页码、每页条数或游标变更后重新查询
  */
-function handlePagNumChange(val: number) {
-  queryParams.pageNum = val;
-}
-/**
- * 分页变更：每页条数变更
- * 会自动触发分页的 change 事件
- */
-function handlePagSizeChange(val: number) {
-  // 保持当前页面的数据
-  //queryParams.pageNum = Math.ceil((queryParams.pageSize! * queryParams.pageNum! ) / val);
-  queryParams.pageNum = 1;
-  queryParams.pageSize = val;
+function handlePageChange(payload: Required<PageRequest>) {
+  Object.assign(queryParams, payload);
+  handleQuery();
 }
 
 /**
@@ -382,7 +371,7 @@ function handleQuery() {
   tableLoading.value = true;
   MessageAPI.listMyReceiveMessageByPage(queryParams)
     .then((data) => {
-      tableDataTotal.value = data.total || 0;
+      pageResult.value = data;
       tableData.value = data.result || [];
     })
     .finally(() => {

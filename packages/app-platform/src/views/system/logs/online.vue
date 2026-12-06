@@ -118,15 +118,12 @@
         </el-table-column>
       </el-table>
       <template #footer>
-        <el-pagination
+        <Pagination
+          :result="pageResult"
+          :current-page="queryParams.pageNum ?? 1"
+          :page-size="queryParams.pageSize ?? 10"
           background
-          layout="sizes, prev, pager, next"
-          :total="tableDataTotal"
-          :current-page="queryParams.pageNum"
-          :page-size="queryParams.pageSize"
-          @current-change="handlePagNumChange"
-          @size-change="handlePagSizeChange"
-          @change="handleQuery"
+          @request="handlePageChange"
         />
       </template>
     </el-card>
@@ -148,12 +145,18 @@ import {
 } from "@element-plus/icons-vue";
 import { useUserStore, useReturnCodeStore } from "@/stores";
 import { formatDate } from "@/utils";
-import AdminLogsAPI, { type OnlineUserSearchParam, type LogUserOnlineDto } from "@/api/adminLogs";
+import AdminLogsAPI, {
+  type OnlineUserSearchParam,
+  type LogUserOnlineDto,
+  type PageResultLogUserOnlineDto,
+} from "@/api/adminLogs";
 import AdminInstituteAPI, {
   type InstituteInfoDto,
   type InstituteListParam,
 } from "@/api/adminInstitute";
 import ModuleAPI, { type ModuleInfoDto } from "@/api/module";
+import Pagination from "@/components/Pagination/index.vue";
+import type { PageRequest } from "@/components/Pagination/utils";
 import OnlineInfo from "./components/OnlineInfo.vue";
 
 /* ***************************** 搜索表单 ********************************* */
@@ -161,6 +164,8 @@ const queryFormRef = ref(ElForm);
 const queryParams = reactive<OnlineUserSearchParam>({
   pageNum: 1,
   pageSize: 10,
+  prevCursor: "",
+  nextCursor: "",
   userName: "",
   loginIp: "",
   appModuleId: "",
@@ -188,7 +193,7 @@ function autoCompleteInstitute(keyword: string) {
  * 提交查询
  */
 function handleSubmitQuery() {
-  queryParams.pageNum = 1;
+  resetPageParams();
   handleQuery();
 }
 
@@ -197,29 +202,31 @@ function handleSubmitQuery() {
  */
 function handleResetQuery() {
   queryFormRef.value.resetFields();
-  queryParams.pageNum = 1;
+  resetPageParams();
   handleQuery();
+}
+
+/**
+ * 重置分页参数：回到第一页，并清空游标
+ */
+function resetPageParams() {
+  queryParams.pageNum = 1;
+  queryParams.prevCursor = "";
+  queryParams.nextCursor = "";
 }
 
 /* ***************************** 数据表格 ********************************* */
 const tableLoading = ref<boolean>(false);
 const tableMaxHeight = ref<string>("auto");
-const tableDataTotal = ref<number>(0);
+const pageResult = ref<PageResultLogUserOnlineDto>();
 const tableData = ref<LogUserOnlineDto[]>([]);
 
 /**
- * 分页变更：页码变更
+ * 分页变更：页码、每页条数或游标变更后重新查询
  */
-function handlePagNumChange(val: number) {
-  queryParams.pageNum = val;
-}
-
-/**
- * 分页变更：每页条数变更
- */
-function handlePagSizeChange(val: number) {
-  queryParams.pageNum = 1;
-  queryParams.pageSize = val;
+function handlePageChange(payload: Required<PageRequest>) {
+  Object.assign(queryParams, payload);
+  handleQuery();
 }
 
 /**
@@ -229,7 +236,7 @@ function handleQuery() {
   tableLoading.value = true;
   AdminLogsAPI.onlineList(queryParams)
     .then((data) => {
-      tableDataTotal.value = data.total || 0;
+      pageResult.value = data;
       tableData.value = data.result || [];
     })
     .finally(() => {

@@ -187,7 +187,7 @@
     <!-- 分页 -->
     <div v-if="showPagination" class="mt-4">
       <el-scrollbar :class="['h-8!', { 'flex-x-end': contentConfig?.pagePosition === 'right' }]">
-        <el-pagination
+        <Pagination
           v-bind="pagination"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -316,6 +316,7 @@
 <script setup lang="ts">
 // Import adjustment: @/directives/permission/index → @/directives/permission/index (app-platform local)
 import { hasAuth as hasPerm } from "@/directives/permission/index";
+import Pagination from "@/components/Pagination/index.vue";
 import { useDateFormat, useThrottleFn } from "@vueuse/core";
 import {
   genFileId,

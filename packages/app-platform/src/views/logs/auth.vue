@@ -81,15 +81,12 @@
         </el-table-column>
       </el-table>
       <template #footer>
-        <el-pagination
+        <Pagination
+          :result="pageResult"
+          :current-page="queryParams.pageNum ?? 1"
+          :page-size="queryParams.pageSize ?? 10"
           background
-          layout="sizes, prev, pager, next"
-          :total="tableDataTotal"
-          :current-page="queryParams.pageNum"
-          :page-size="queryParams.pageSize"
-          @current-change="handlePagNumChange"
-          @size-change="handlePagSizeChange"
-          @change="handleQuery"
+          @request="handlePageChange"
         />
       </template>
     </el-card>
@@ -107,6 +104,8 @@ import { useUserStore, useReturnCodeStore } from "@/stores";
 import LogsAPI, { type LogsAuthSearchParam, type LogUserLoginDto } from "@/api/logs";
 import DatePicker from "@/components/DatePicker/index.vue";
 import AuthInfo from "./components/AuthInfo.vue";
+import Pagination from "@/components/Pagination/index.vue";
+import type { PageRequest, PageResultLike } from "@/components/Pagination/utils";
 
 /* ***************************** 日期选择 ********************************* */
 const dateRangeVal = ref<[Date, Date] | []>();
@@ -194,22 +193,15 @@ function handleResetQuery() {
 /* ***************************** 数据表格 ********************************* */
 const tableLoading = ref<boolean>(false);
 const tableMaxHeight = ref<string>("auto");
-const tableDataTotal = ref<number>(0);
+const pageResult = ref<PageResultLike>();
 const tableData = ref<LogUserLoginDto[]>([]);
 
 /**
- * 分页变更：页码变更
+ * 分页变更：页码、每页条数或游标变更后重新查询
  */
-function handlePagNumChange(val: number) {
-  queryParams.pageNum = val;
-}
-
-/**
- * 分页变更：每页条数变更
- */
-function handlePagSizeChange(val: number) {
-  queryParams.pageNum = 1;
-  queryParams.pageSize = val;
+function handlePageChange(payload: Required<PageRequest>) {
+  Object.assign(queryParams, payload);
+  handleQuery();
 }
 
 /**
@@ -223,7 +215,7 @@ async function handleQuery() {
   }
   LogsAPI.logsByAuthList(queryParams)
     .then((data) => {
-      tableDataTotal.value = data.total || 0;
+      pageResult.value = data;
       tableData.value = data.result || [];
     })
     .finally(() => {
